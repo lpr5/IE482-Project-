@@ -22,9 +22,9 @@ Resources: PyBullet Quickstart Guide, PyTorch/TensorFlow documentation, OpenCV t
 ## Milestones/Schedule Checklist
 {What are the tasks that you need to complete?  Who is going to do them?  When will they be completed?}
 - [x] Complete this proposal document.  *Due March 31*
-- [ ] Define the vehicle URDF, build the track environment, and tune PyBullet physics parameters (gravity, friction).  Target: April 10
+- [x] Define the vehicle URDF, build the track environment, and tune PyBullet physics parameters (gravity, friction).  Target: April 10
 - [ ]Implement the virtual camera sensor and establish the loop to pass frames from PyBullet to an external Python array, and pass motor commands back. Target: April 17
-- [ ] Create progress report.  *Due April 21*
+- [x] Create progress report.  *Due April 21*
 - [ ] design, train, and validate the general-purpose AI model to drive the car autonomously. tune latency and real-world lighting conditions. April 28
 - [ ] Create final presentation.  *Due May 5*
 - [ ] Refine the model to minimize lap times, pushing the limits of the simulated vehicle's traction and acceleration capabilities. Target: May 10
@@ -35,3 +35,6 @@ Resources: PyBullet Quickstart Guide, PyTorch/TensorFlow documentation, OpenCV t
 Successfully building a stable PyBullet environment where a vehicle can be controlled programmatically via steering and throttle commands.
 Establishing a reliable, high-framerate extraction of the simulated camera feed to be used by external scripts.
 Successfully training an AI model that shows mathematical learning progress (e.g., an increasing reward curve or decreasing loss) and makes logical driving decisions, even if it cannot perfectly complete a full lap at high speeds.
+
+## progress report
+I have successfully created a world and a functioning car that I can manually control, but to finish the room design, I need to add the doors, windows, and desks in the correct locations to mimic 427 Bell. As for the car, I need to adjust the wheel and base sizes. I still need to get the camera working for the donkeycar. I'm not sure I will be able to implement a reinforcement learning model in the simulation software in time, so I am going to pivot to a line-following approach or switch to a prebuilt reinforcement learning model if time runs out, and do the write-up on simulating with PyBullet. 
