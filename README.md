@@ -2,6 +2,11 @@
 
 ## Motivation / Overview
 
+This project simulates a DonkeyCar — a 1/10-scale autonomous RC car — inside a virtual classroom environment using PyBullet, an open-source physics engine. The goal is to create a realistic simulation where the car can be driven manually with keyboard controls and also drive itself autonomously using a camera-based line-following algorithm.
+
+Why this project? Physical robot testing is slow, expensive, and limited by space. A simulation lets you iterate on control algorithms (like line following, obstacle avoidance, or reinforcement learning) without wearing out hardware or chasing a runaway car down a hallway. The car's URDF model uses real 3D-printed STL files from the DonkeyCar community (Magnet Plate, Roll Cage, Desert Monster brackets), so the simulation closely mirrors the physical build.
+
+This project is useful for anyone working with DonkeyCars, autonomous vehicles at any scale, or anyone who wants to learn how to set up a PyBullet simulation with custom URDF models, onboard camera rendering, and computer vision-based control.
 
 ---
 
@@ -62,7 +67,8 @@ When autopilot is engaged (press L), the car uses computer vision to detect the 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone (https://github.com/lpr5/IE482-Project-.git)
+git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+cd YOUR_REPO_NAME
 ```
 
 ### Step 2: Create and Activate a Virtual Environment
@@ -178,7 +184,7 @@ These are defined near the top of `donkeycar_sim.py` and can be adjusted:
 
 - **PID controller for steering:** The current proportional-only steering (`steer = -error * 0.8`) works but can oscillate. Adding integral and derivative terms (full PID) would produce smoother line tracking, especially on curves.
 
-- **Speed modulation based on curvature:** The car currently drives at a fixed throttle. It would be more realistic and effective to slow down in curves and speed up on straights, based on how much steering correction is being applied.
+- **Speed modulation based on curvature:** The car currently drives at a fixed throttle. It would be more realistic and effective to slow down on curves and speed up on straights, depending on the amount of steering correction applied.
 
 - **Obstacle avoidance:** Add movable objects (chairs, boxes) to the classroom and combine line following with ultrasonic/LIDAR-style distance sensing to avoid collisions.
 
