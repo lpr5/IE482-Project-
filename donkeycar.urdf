@@ -1,0 +1,496 @@
+<?xml version="1.0"?>
+<!--
+  DonkeyCar URDF for PyBullet Simulation
+  =======================================
+  Based on the standard DonkeyCar 1/10-scale RC car platform.
+  Uses STL meshes for the top assembly (Magnet Plate, Roll Cage,
+  Desert Monster brackets).
+
+  Real-world approximate dimensions:
+    Chassis: 0.38 m long, 0.18 m wide, 0.025 m tall
+    Wheels:  0.065 m radius, 0.03 m width
+    Wheelbase (front-to-rear axle): 0.26 m
+    Track width (left-to-right):    0.19 m
+
+  STL coordinate convention:
+    STL files use mm, Y-up, negative-X = front.
+    All mesh visuals use rpy="1.5708 0 3.1416" and
+    scale="0.0015 0.0015 0.0015" to convert to PyBullet's
+    Z-up, positive-X = forward, meters convention.
+
+  Coordinate convention (PyBullet / ROS):
+    X = forward,  Y = left,  Z = up
+
+  Link tree:
+    base_link  (chassis)
+      +-- body_link              (Magnet Plate v9 STL)
+      +-- front_bracket_link     (Front bracket for Desert Monster STL)
+      +-- rear_bracket_link      (Rear bracket for Desert Monster STL)
+      +-- camera_mount_link      (Magnet Roll Cage v3 STL)
+      |     +-- camera_link      (wide-angle FPV camera)
+      +-- front_left_steer_link  --> front_left_wheel_link
+      +-- front_right_steer_link --> front_right_wheel_link
+      +-- rear_left_wheel_link
+      +-- rear_right_wheel_link
+
+  Joints (ALL ORIGINAL NAMES PRESERVED for donkeycar_sim.py):
+    front_left_steer_joint   (revolute, Z-axis, +/-30 deg)
+    front_right_steer_joint  (revolute, Z-axis, +/-30 deg)
+    front_left_wheel_joint   (continuous, Y-axis)
+    front_right_wheel_joint  (continuous, Y-axis)
+    rear_left_wheel_joint    (continuous, Y-axis)
+    rear_right_wheel_joint   (continuous, Y-axis)
+    body_joint               (fixed)
+    front_bracket_joint      (fixed)
+    rear_bracket_joint       (fixed)
+    camera_mount_joint       (fixed)
+    camera_joint             (fixed)
+-->
+
+<robot name="donkeycar">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MATERIALS
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <material name="chassis_gray">
+    <color rgba="0.3 0.3 0.3 1.0"/>
+  </material>
+
+  <material name="plate_blue">
+    <!-- CHANGE: swap rgba to match your real 3D-printed plate color -->
+    <color rgba="0.15 0.35 0.85 1.0"/>
+  </material>
+
+  <material name="cage_orange">
+    <!-- CHANGE: swap rgba to match your real roll cage color -->
+    <color rgba="0.9 0.45 0.1 1.0"/>
+  </material>
+
+  <material name="bracket_green">
+    <!-- CHANGE: swap rgba to match your real bracket color -->
+    <color rgba="0.2 0.7 0.3 1.0"/>
+  </material>
+
+  <material name="wheel_black">
+    <color rgba="0.1 0.1 0.1 1.0"/>
+  </material>
+
+  <material name="camera_dark">
+    <color rgba="0.15 0.15 0.15 1.0"/>
+  </material>
+
+  <material name="camera_lens">
+    <color rgba="0.05 0.05 0.2 0.8"/>
+  </material>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       BASE LINK — Chassis
+       A flat rectangular plate sitting just above the ground.
+       Center is at the geometric center of the wheelbase/track.
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="base_link">
+    <inertial>
+      <mass value="0.4"/>
+      <inertia ixx="0.000975" ixy="0.0" ixz="0.0"
+               iyy="0.002583" iyz="0.0"
+               izz="0.003208"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.255 0.18 0.025"/>
+      </geometry>
+      <material name="chassis_gray"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.38 0.18 0.025"/>
+      </geometry>
+    </collision>
+  </link>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       BODY LINK — Magnet Plate v9 (STL mesh)
+       Replaces the primitive box body shell.
+       Sits directly on top of the chassis plate.
+
+       STL bounds: X [-120, 75], Y [0, 8], Z [-47.5, 47.5] mm
+       After rotation: ~195 mm long, ~95 mm wide, ~8 mm tall
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="body_link">
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="0.000100" ixy="0.0" ixz="0.0"
+               iyy="0.000260" iyz="0.0"
+               izz="0.000340"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 3.1416"/>
+      <geometry>
+        <mesh filename="Magnet_Plate_v9.stl" scale="0.0015 0.0015 0.0015"/>
+      </geometry>
+      <material name="plate_blue"/>
+    </visual>
+
+    <collision>
+      <!-- Simplified box for fast collision detection -->
+      <origin xyz="0.02 0 0.004" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.195 0.095 0.008"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Plate sits on chassis top: z = chassis_half_height = 0.0125 m -->
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="body_link"/>
+    <origin xyz="-0.03 0 0.0125" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FRONT BRACKET — Desert Monster (STL mesh)
+       Bridges chassis to plate at the front of the car.
+
+       STL bounds: X [-111, -106], Y [-31, 6], Z [-18.3, 18.3] mm
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="front_bracket_link">
+    <inertial>
+      <mass value="0.03"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0"
+               iyy="0.00001" iyz="0.0"
+               izz="0.00001"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 3.1416"/>
+      <geometry>
+        <mesh filename="Front_bracket_for_Desert_Monster.stl" scale="0.0015 0.0015 0.0015"/>
+      </geometry>
+      <material name="bracket_green"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 -0.012" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.005 0.037 0.037"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="front_bracket_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="front_bracket_link"/>
+    <origin xyz="-0.03 0 0.0125" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       REAR BRACKET — Desert Monster (STL mesh)
+       Bridges chassis to plate at the rear of the car.
+
+       STL bounds: X [61, 66], Y [-26, 6], Z [-19.5, 19.5] mm
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="rear_bracket_link">
+    <inertial>
+      <mass value="0.03"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0"
+               iyy="0.00001" iyz="0.0"
+               izz="0.00001"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 3.1416"/>
+      <geometry>
+        <mesh filename="Rear_bracket_for_Desert_Monster.stl" scale="0.0015 0.0015 0.0015"/>
+      </geometry>
+      <material name="bracket_green"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 -0.010" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.005 0.039 0.032"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rear_bracket_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="rear_bracket_link"/>
+    <origin xyz="-0.03 0 0.0125" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       CAMERA MOUNT — Magnet Roll Cage v3 (STL mesh)
+       Replaces the primitive vertical mast.
+       Arches over the plate, holds the camera at its top.
+
+       STL bounds: X [-105, 75], Y [5, 98], Z [-48, 47] mm
+       After rotation: ~180 mm long, ~95 mm wide, ~93 mm tall
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="camera_mount_link">
+    <inertial>
+      <mass value="0.06"/>
+      <inertia ixx="0.000050" ixy="0.0" ixz="0.0"
+               iyy="0.000080" iyz="0.0"
+               izz="0.000100"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 3.1416"/>
+      <geometry>
+        <mesh filename="Magnet_Roll_Cage_v3.stl" scale="0.0015 0.0015 0.0015"/>
+      </geometry>
+      <material name="cage_orange"/>
+    </visual>
+
+    <collision>
+      <!-- Simplified box for the arch -->
+      <origin xyz="0.015 0 0.046" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.180 0.095 0.093"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Roll cage base sits on plate (same z as plate) -->
+  <joint name="camera_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="camera_mount_link"/>
+    <origin xyz="-0.03 0 0.0125" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       CAMERA LINK
+       Represents the wide-angle camera (e.g. Raspberry Pi camera v2).
+       Attached at the top-front of the roll cage.
+       The optical axis points forward (+X) with a downward tilt.
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.025"/>
+      <inertia ixx="0.0000001" ixy="0.0" ixz="0.0"
+               iyy="0.0000001" iyz="0.0"
+               izz="0.0000001"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.025 0.020"/>
+      </geometry>
+      <material name="camera_dark"/>
+    </visual>
+
+    <!-- Camera lens (small sphere for visual clarity) -->
+    <visual>
+      <origin xyz="0.013 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.007"/>
+      </geometry>
+      <material name="camera_lens"/>
+    </visual>
+  </link>
+
+  <!-- Camera at top-front of roll cage, tilted down ~20 deg -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="camera_mount_link"/>
+    <child  link="camera_link"/>
+    <origin xyz="0.145 0 0.125" rpy="0 0.35 0"/>
+  </joint>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       WHEELS
+       All wheel links and joints are UNCHANGED from the original URDF.
+       Joint names match donkeycar_sim.py exactly.
+
+       Wheel radius:  0.065 m  (130 mm diameter)
+       Wheel width:   0.030 m
+       Wheelbase:     0.26 m  --> +/-0.13 m in X
+       Track width:   0.19 m  --> +/-0.095 m in Y
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- ── FRONT LEFT ─────────────────────────────────────────── -->
+
+  <link name="front_left_steer_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="0.0000001" ixy="0.0" ixz="0.0"
+               iyy="0.0000001" iyz="0.0"
+               izz="0.0000001"/>
+    </inertial>
+  </link>
+
+  <joint name="front_left_steer_joint" type="revolute">
+    <parent link="base_link"/>
+    <child  link="front_left_steer_link"/>
+    <origin xyz="0.13 0.095 -0.0125" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.524" upper="0.524" effort="10" velocity="5"/>
+  </joint>
+
+  <link name="front_left_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000115" ixy="0.0" ixz="0.0"
+               iyy="0.000115" iyz="0.0"
+               izz="0.000211"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="front_left_wheel_joint" type="continuous">
+    <parent link="front_left_steer_link"/>
+    <child  link="front_left_wheel_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="5" velocity="20"/>
+  </joint>
+
+
+  <!-- ── FRONT RIGHT ────────────────────────────────────────── -->
+
+  <link name="front_right_steer_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="0.0000001" ixy="0.0" ixz="0.0"
+               iyy="0.0000001" iyz="0.0"
+               izz="0.0000001"/>
+    </inertial>
+  </link>
+
+  <joint name="front_right_steer_joint" type="revolute">
+    <parent link="base_link"/>
+    <child  link="front_right_steer_link"/>
+    <origin xyz="0.13 -0.095 -0.0125" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.524" upper="0.524" effort="10" velocity="5"/>
+  </joint>
+
+  <link name="front_right_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000115" ixy="0.0" ixz="0.0"
+               iyy="0.000115" iyz="0.0"
+               izz="0.000211"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="front_right_wheel_joint" type="continuous">
+    <parent link="front_right_steer_link"/>
+    <child  link="front_right_wheel_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="5" velocity="20"/>
+  </joint>
+
+
+  <!-- ── REAR LEFT ──────────────────────────────────────────── -->
+
+  <link name="rear_left_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000115" ixy="0.0" ixz="0.0"
+               iyy="0.000115" iyz="0.0"
+               izz="0.000211"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="rear_left_wheel_link"/>
+    <origin xyz="-0.13 0.095 -0.0125" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="10" velocity="20"/>
+  </joint>
+
+
+  <!-- ── REAR RIGHT ─────────────────────────────────────────── -->
+
+  <link name="rear_right_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000115" ixy="0.0" ixz="0.0"
+               iyy="0.000115" iyz="0.0"
+               izz="0.000211"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.030"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child  link="rear_right_wheel_link"/>
+    <origin xyz="-0.13 -0.095 -0.0125" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="10" velocity="20"/>
+  </joint>
+
+</robot>
