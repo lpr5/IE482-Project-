@@ -2,9 +2,9 @@
 
 ## Motivation / Overview
 
-This project simulates a DonkeyCar — a 1/10-scale autonomous RC car — inside a virtual classroom environment using PyBullet, an open-source physics engine. The goal is to create a realistic simulation where the car can be driven manually with keyboard controls and also drive itself autonomously using a camera-based line-following algorithm.
+This project simulates a DonkeyCar inside a virtual classroom environment using PyBullet, an open-source physics engine. The goal is to create a realistic simulation where the car can be driven manually with keyboard controls and also drive itself autonomously using a camera-based line-following algorithm.
 
-Why this project? Physical robot testing is slow, expensive, and limited by space. A simulation lets you iterate on control algorithms (like line following, obstacle avoidance, or reinforcement learning) without wearing out hardware or chasing a runaway car down a hallway. The car's URDF model uses real 3D-printed STL files from the DonkeyCar community (Magnet Plate, Roll Cage, Desert Monster brackets), so the simulation closely mirrors the physical build.
+Physical robot testing is slow, expensive, and limited by space. A simulation lets you iterate on control algorithms (like line following, obstacle avoidance, or reinforcement learning) without wearing out hardware or chasing a runaway car down a hallway. The car's URDF model uses real 3D-printed STL files from the DonkeyCar community (Magnet Plate, Roll Cage, Desert Monster brackets), so the simulation closely mirrors the physical build.
 
 This project is useful for anyone working with DonkeyCars, autonomous vehicles at any scale, or anyone who wants to learn how to set up a PyBullet simulation with custom URDF models, onboard camera rendering, and computer vision-based control.
 
